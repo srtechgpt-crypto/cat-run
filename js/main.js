@@ -1,5 +1,5 @@
 import * as C from './core.js'; import { bindInput } from './input.js'; import * as A from './audio.js'; import * as S from './store.js';
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 const $ = s => document.querySelector(s), cv = $('#cv'), cx = cv.getContext('2d', { alpha: false, desynchronized: true });
 const img = {}; const NAMES = ['cat_cream', 'cat_brow', 'cat_calico', 'pets', 'bg', 'crate', 'tall', 'urchin', 'net', 'fish', 'pink', 'coin', 'milk', 'tuna', 'chilli', 'bell', 'ground', 'bg1', 'bg2', 'bg3', 'gull', 'bat', 'spring', 'z0_plat', 'z0_d1', 'z0_d2', 'z0_d3', 'z0_d4', 'z0_d5',
   ...[1, 2, 3].flatMap(z => ['ground', 'plat', 'crate', 'tall', 'urchin', 'net', 'd1', ...(z < 3 ? ['d2'] : [])].map(n => `z${z}_${n}`))];
@@ -32,7 +32,7 @@ function events() {
 }
 const say = t => pops = [{ t, a: 1.3 }];
 function puff(x, y, c, n) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: Math.random() * 300 - 200, vy: Math.random() * 300, a: .5, c }); }
-const input = bindInput($('#pad'), { jump() { C.jump(g); }, slide(on) { C.slide(g, on); }, hold(on) { C.hold(g, on); }, any(e) { A.wake(); if (g.over && mode === 'run' && endAt && performance.now() - endAt > 350) finish(); if (perf) touchAt = e.timeStamp; } });
+const hs = $('#hs'), hj = $('#hj'), input = bindInput($('#pad'), { jump() { C.jump(g); }, slide(on) { C.slide(g, on); hs.classList.toggle('on', on); }, hold(on) { C.hold(g, on); hj.classList.toggle('on', on); }, any(e) { A.wake(); if (g.over && mode === 'run' && endAt && performance.now() - endAt > 350) finish(); if (perf) touchAt = e.timeStamp; } });
 const show = m => { mode = m; document.body.dataset.mode = m; };
 let runId = '';
 function start() {
@@ -128,7 +128,7 @@ function draw(dt) {
     else if (d.v) { const px = sx(o.x + d.v * (o.x - g.x)), f = Math.sin(anim * 16), h = d.h * 1.2; cx.drawImage(im, px - h * .62, base - d.y - d.h * 1.1 - f * 4, h * 1.24, h * (1 + f * .1)); }
     else cx.drawImage(im, x - d.w / 2 - 5, base - d.h - 6, d.w + 10, d.h + 10); }
   for (const f of g.foods) { const x = sx(f.x); if (x > W + 60) continue; const big = 'milk tuna chilli bell'.includes(f.k); pic(f.k, x, GY - f.y + Math.sin(g.t * 5 + f.x * .02) * 3, big ? 74 : f.k === 'coin' ? 40 : 34); }
-  if (mode === 'run') $('#pad').className = g.t > 9 ? 'old' : '';
+ 
   for (const p of parts) { p.a -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 900 * dt; cx.globalAlpha = Math.max(0, p.a * 2); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, GY - p.y, 6, 0, 7); cx.fill(); } cx.globalAlpha = 1; parts = parts.filter(p => p.a > 0);
   if (mode !== 'title') pet(); cat();
   if (mode === 'title' || mode === 'friends') return;
