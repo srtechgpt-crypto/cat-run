@@ -1,0 +1,39 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>고양이 달리기</title>
+<link rel="icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3A2A22">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#3A2A22;font-family:Pretendard,"Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;color:#3A2A22}
+#cv,#pad{position:fixed;inset:0;width:100%;height:100%}#pad{touch-action:none}
+.panel{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+body[data-mode=title] #title,body[data-mode=end] #end,body[data-mode=pause] #pause,body[data-mode=friends] #friends,body[data-mode=fail] #fail{display:flex}
+#title{align-items:flex-end;justify-content:center;padding-right:9vw}h1{font-size:clamp(34px,10vh,72px);margin:0;color:#FFF8EA;-webkit-text-stroke:10px #3A2A22;paint-order:stroke fill}
+.panel p{margin:0;font-size:18px;font-weight:700;background:#FFF8EA;border-radius:12px;padding:8px 16px}
+.card{background:#FFF8EA;border:5px solid #3A2A22;border-radius:22px;padding:18px 44px}.card b{display:block;font-size:56px;line-height:1.1}.card span{font-size:18px;font-weight:700}
+button{font:800 30px Pretendard,"Malgun Gothic",sans-serif;color:#FFF8EA;background:#D63A2F;border:5px solid #3A2A22;border-radius:20px;padding:14px 56px;box-shadow:0 7px 0 #3A2A22;touch-action:manipulation}button:active{transform:translateY(5px);box-shadow:0 2px 0 #3A2A22}
+.hint{position:fixed;bottom:14px;font-weight:800;font-size:18px;color:#FFF8EA;background:rgba(58,42,34,.55);border-radius:14px;padding:8px 20px;pointer-events:none;display:none}body[data-mode=run] .hint{display:block;transition:opacity .6s}#pad.old~.hint{opacity:0}
+#turn{display:none}@media(orientation:portrait) and (pointer:coarse){#turn{display:flex;position:fixed;inset:0;background:#3A2A22;color:#FFF8EA;align-items:center;justify-content:center;font-size:24px;font-weight:800;text-align:center;z-index:5;pointer-events:none}body[data-mode=title] #turn{display:none}}
+button.sub{font-size:20px;padding:8px 26px;background:#FFF8EA;color:#3A2A22;border-width:4px;border-radius:14px;box-shadow:0 4px 0 #3A2A22;margin:0 4px}
+button.text{all:unset;font-weight:800;font-size:16px;padding:10px 14px;background:rgba(255,248,234,.85);border-radius:12px;color:#3A2A22}
+.corner{position:absolute;top:16px;left:20px;display:flex;gap:14px;font-size:20px;font-weight:800}.corner>span{background:rgba(255,248,234,.9);border-radius:12px;padding:6px 14px}
+.coin{display:inline-flex;align-items:center;gap:6px}.coin i{width:26px;height:26px;background:url(img/coin.webp) center/contain no-repeat}
+.foot{position:absolute;left:20px;bottom:12px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:700;color:#FFF8EA;text-shadow:0 1px 3px #3A2A22}
+#warn{position:absolute;bottom:12px;right:20px;color:#A3261B}[hidden]{display:none!important}
+#stop{position:fixed;top:12px;left:62%;display:none;width:54px;height:54px;padding:0;font-size:22px;background:rgba(58,42,34,.6);border:0;box-shadow:none;border-radius:16px}body[data-mode=run] #stop{display:block}
+#end,#pause,#friends{background:rgba(58,42,34,.45)}#end{gap:12px}#friends{gap:8px;padding:8px max(18px,env(safe-area-inset-left))}
+#friends .bar{display:flex;align-items:center;gap:16px;width:100%;color:#FFF8EA;font-size:22px;font-weight:800}#fmsg{flex:1;font-size:17px;text-align:left}
+#friends .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;flex:1;min-height:0;max-height:190px}
+.pick{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;font-size:15px;color:#3A2A22;background:#FFF8EA;border-width:4px;border-radius:16px;box-shadow:none;text-align:left;min-width:0}.pick canvas{height:100%;max-height:110px;width:auto;aspect-ratio:1;flex:none;max-width:38%;object-fit:contain}
+.pick span{display:flex;flex-direction:column;gap:2px;min-width:0}.pick b{font-size:18px}.pick small{font-size:13px;font-weight:600;line-height:1.25;word-break:keep-all}.pick em{font-style:normal;font-size:14px;color:#A3261B}.pick.sel{border-color:#D63A2F;background:#FFE9C9}.pick.lock canvas{filter:grayscale(1) opacity(.55)}.pick.ask{background:#FFE08A}
+#friends #ok{padding:6px 70px;font-size:24px}#perf{position:fixed;left:50%;transform:translateX(-50%);bottom:4px;font-size:14px;font-weight:700;color:#fff;background:#000a;padding:2px 10px;pointer-events:none;z-index:9}#perf:empty{display:none}
+</style></head><body>
+<canvas id="cv"></canvas><div id="pad"></div>
+<div class="hint" style="left:20px">누르고 있기 · 슬라이드</div><div class="hint" style="right:20px">점프 (공중에서 한 번 더)</div>
+<button id="stop" aria-label="잠깐 멈춤">Ⅱ</button><div id="perf"></div>
+<div class="panel" id="title"><h1>고양이 달리기</h1><p>생선 과자 줄을 따라가면 피할 수 있어요</p><button id="go">달리기</button><button class="sub toFriends">친구들</button>
+<div class="corner"><span class="coin"><i></i><b id="coins">0</b></span><span>최고 <b id="best">0</b></span></div><div class="foot"><button class="text" id="sound">소리 켜짐</button><span id="ver"></span></div><p id="warn" hidden>기록을 저장하지 못했어요. 폰 저장 공간을 확인해 주세요</p></div>
+<div class="panel" id="end"><div class="card"><b id="score">0</b><span id="sub"></span></div><button id="again">다시 달리기</button><div><button class="sub toFriends">친구들</button> <button class="sub" id="toHome">처음으로</button></div></div>
+<div class="panel" id="pause"><button id="resume">이어 달리기</button><button class="sub" id="quit">그만 달리기</button></div>
+<div class="panel" id="friends"><div class="bar"><b>친구들</b><span id="fmsg"></span><span class="coin"><i></i><b id="fcoins">0</b></span></div><div class="row" id="cats"></div><div class="row" id="pets"></div><button id="ok">확인</button></div>
+<div class="panel" id="fail"><p>그림을 다 받지 못했어요. 인터넷을 확인해 주세요</p><button onclick="location.reload()">다시 받기</button></div>
+<div id="turn">폰을 가로로 돌려 주세요</div>
+<script type="module" src="js/main.js"></script></body></html>
